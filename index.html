@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doodle Doom — Brutal Boss Fights on Notebook Paper</title>
+  <meta name="description" content="A free, brutally hard boss-rush web game: 10 doodle bosses, multiple phases, local and online co-op. Inspired by the great run-and-gun boss fights.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- MAIN MENU -->
+  <div class="overlay" id="menu">
+    <h1 class="logo">DOODLE<br>DOOM</h1>
+    <p class="tagline">The notebook fights back. You will die a lot. ✏️</p>
+    <div class="menu-buttons">
+      <button class="mbtn" id="m-solo">▶ Solo</button>
+      <button class="mbtn" id="m-local">👥 Local co-op (one keyboard)</button>
+      <button class="mbtn" id="m-host">🌐 Host online co-op</button>
+      <button class="mbtn" id="m-join">🔌 Join a friend</button>
+      <button class="mbtn" id="m-controls">⚙️ Controls</button>
+    </div>
+    <div class="join-box" id="join-box" hidden>
+      <input id="join-code" maxlength="4" placeholder="CODE" style="text-transform:uppercase">
+      <button class="mbtn small" id="m-join-go">Join</button>
+    </div>
+    <p class="net-status" id="net-status"></p>
+    <div class="controls-hint" id="controls-hint">
+      <strong>P1:</strong> A/D move · W jump · F shoot · G dash · H super
+      <span class="sep">|</span>
+      <strong>P2:</strong> ◀▶ move · ▲ jump · K shoot · L dash · ; super
+      <br>Dash through <span class="pink">pink stars</span> to charge your super · P pause · M mute
+    </div>
+  </div>
+
+  <!-- LEVEL SELECT -->
+  <div class="overlay" id="levels" hidden>
+    <h2 class="overlay-title" id="levels-title">Choose your doom</h2>
+    <div class="level-grid" id="level-grid"></div>
+    <div class="row">
+      <label class="expert-toggle" id="expert-wrap" hidden><input type="checkbox" id="expert-box"> 💀 EXPERT (faster, meaner, 2 hearts)</label>
+    </div>
+    <button class="mbtn small" id="l-back">← Menu</button>
+    <p class="net-status" id="levels-status"></p>
+  </div>
+
+  <!-- CONTROLS / KEY BINDINGS -->
+  <div class="overlay" id="controls" hidden>
+    <h2 class="overlay-title">⚙️ Controls</h2>
+    <p class="tagline" id="bind-status">Click a key to rebind it.</p>
+    <div class="bind-grid" id="bind-grid"></div>
+    <div class="row">
+      <button class="mbtn small" id="c-reset">↺ Reset to defaults</button>
+      <button class="mbtn small" id="c-back">← Menu</button>
+    </div>
+  </div>
+
+  <!-- HOST WAITING -->
+  <div class="overlay" id="hosting" hidden>
+    <h2 class="overlay-title">Room code</h2>
+    <div class="room-code" id="host-code">----</div>
+    <p class="tagline">Your friend opens this site → “Join a friend” → enters the code.</p>
+    <button class="mbtn small" id="h-back">← Cancel</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/game.js"></script>
+<script src="js/net.js"></script>
+</body>
+</html>

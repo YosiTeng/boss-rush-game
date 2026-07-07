@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: boss-rush-game
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
