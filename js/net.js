@@ -26,7 +26,7 @@ function setStatus(msg) { $n("net-status").textContent = msg || ""; }
 $n("m-host").addEventListener("click", () => hostRoom(0));
 
 function hostRoom(attempt) {
-  if (attempt > 3) { setStatus("Couldn't reach the connection service — try again shortly."); return; }
+  if (attempt > 3) { setStatus(i18n.t("net.serviceUnreachable")); return; }
   NET.leave();
   let code = "";
   for (let i = 0; i < 4; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
@@ -38,7 +38,7 @@ function hostRoom(attempt) {
   });
   peer.on("error", (err) => {
     if (err.type === "unavailable-id") hostRoom(attempt + 1);
-    else setStatus("Connection error: " + err.type);
+    else setStatus(i18n.t("net.connectionError") + err.type);
   });
   peer.on("connection", (conn) => {
     if (NET.conn) { try { conn.close(); } catch { } return; } // one guest max
@@ -46,7 +46,7 @@ function hostRoom(attempt) {
     conn.on("open", () => {
       DD.G.mode = "host";
       DD.enterLevels();
-      document.getElementById("levels-status").textContent = "Friend connected! Pick a fight.";
+      document.getElementById("levels-status").textContent = i18n.t("net.friendConnected");
     });
     conn.on("data", (msg) => {
       if (!msg || typeof msg !== "object") return;
@@ -55,7 +55,7 @@ function hostRoom(attempt) {
     conn.on("close", () => {
       NET.conn = null;
       if (DD.G.mode === "host") {
-        alert("Your co-op partner disconnected. Continuing is possible but lonely — back to the menu.");
+        alert(i18n.t("net.partnerLeft"));
         location.reload();
       }
     });
@@ -72,8 +72,8 @@ $n("join-code").addEventListener("keydown", (e) => { if (e.key === "Enter") join
 
 function joinRoom() {
   const code = $n("join-code").value.trim().toUpperCase();
-  if (code.length !== 4) { setStatus("Codes are 4 characters."); return; }
-  setStatus("Joining " + code + "…");
+  if (code.length !== 4) { setStatus(i18n.t("net.codeLength")); return; }
+  setStatus(i18n.t("net.joining").replace("{code}", code));
   NET.leave();
   const peer = new Peer();
   NET.peer = peer;
@@ -93,12 +93,12 @@ function joinRoom() {
       else if (msg.t === "menu") DD.enterLevels();
     });
     conn.on("close", () => {
-      alert("The host vanished — room's gone.");
+      alert(i18n.t("net.hostVanished"));
       location.reload();
     });
   });
   peer.on("error", (err) => {
-    if (err.type === "peer-unavailable") setStatus("Room " + code + " not found — double-check the code.");
-    else setStatus("Connection error: " + err.type);
+    if (err.type === "peer-unavailable") setStatus(i18n.t("net.roomNotFound").replace("{code}", code));
+    else setStatus(i18n.t("net.connectionError") + err.type);
   });
 }

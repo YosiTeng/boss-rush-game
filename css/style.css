@@ -153,6 +153,25 @@ body {
 }
 @keyframes kpulse { from { transform: scale(1); } to { transform: scale(1.08); } }
 
+.lang-toggle {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 20;
+  font-family: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px 6px 12px 6px / 6px 12px 6px 10px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transform: rotate(1deg);
+  transition: transform .1s ease;
+}
+.lang-toggle:hover { transform: scale(1.08) rotate(0deg); background: #fff8d9; }
+
 .expert-toggle { font-weight: 700; color: var(--red); cursor: pointer; }
 .room-code { font-size: 3.4rem; font-weight: 900; letter-spacing: .3em; color: var(--red); transform: rotate(-2deg); }
 .row { display: flex; gap: 12px; align-items: center; }

@@ -9,6 +9,9 @@ const cvs = document.getElementById("game");
 const ctx = cvs.getContext("2d");
 const $id = (s) => document.getElementById(s);
 
+/* language switch: reload — progress lives in localStorage, nothing is lost */
+document.addEventListener("langchange", () => location.reload());
+
 /* ---------- tiny synth ---------- */
 const Sound = {
   ac: null, muted: localStorage.getItem("dd.mute") === "1",
@@ -156,10 +159,10 @@ function showOverlay(name) {
 
 /* ---------- key binding UI ---------- */
 const ACTION_NAMES = [
-  ["l", "Move left"], ["r", "Move right"], ["u", "Jump / aim up"],
-  ["shoot", "Shoot"], ["dash", "Dash"], ["sup", "Super"],
+  ["l", "bind.moveLeft"], ["r", "bind.moveRight"], ["u", "bind.jump"],
+  ["shoot", "bind.shoot"], ["dash", "bind.dash"], ["sup", "bind.super"],
 ];
-const GLOBAL_NAMES = [["pause", "Pause"], ["mute", "Mute"]];
+const GLOBAL_NAMES = [["pause", "bind.pause"], ["mute", "bind.mute"]];
 
 function keyLabel(code) {
   const nice = {
@@ -183,7 +186,7 @@ const Rebind = {
   set(t, code) { if (t.g) GLOBALKEYS[t.g] = code; else KEYMAP[t.slot][t.action] = code; },
   start(t) {
     this.active = t;
-    $id("bind-status").textContent = "Press a key… (Esc to cancel)";
+    $id("bind-status").textContent = i18n.t("controls.pressKey");
     renderBinds();
   },
   capture(e) {
@@ -200,7 +203,7 @@ const Rebind = {
       this.set(t, e.code);
       saveKeys();
     }
-    $id("bind-status").textContent = "Click a key to rebind it.";
+    $id("bind-status").textContent = i18n.t("controls.clickToRebind");
     renderBinds();
     updateControlsHint();
   },
@@ -214,12 +217,12 @@ function renderBinds() {
       data-t='${JSON.stringify(t)}'>${listening ? "…" : keyLabel(Rebind.get(t))}</button>`;
   };
   $id("bind-grid").innerHTML =
-    `<div></div><div class="bind-head">P1 🔵</div><div class="bind-head">P2 🔴</div>` +
+    `<div></div><div class="bind-head">${i18n.t("bind.p1")}</div><div class="bind-head">${i18n.t("bind.p2")}</div>` +
     ACTION_NAMES.map(([action, label]) =>
-      `<div class="bind-action">${label}</div>${btn({ slot: 0, action })}${btn({ slot: 1, action })}`
+      `<div class="bind-action">${i18n.t(label)}</div>${btn({ slot: 0, action })}${btn({ slot: 1, action })}`
     ).join("") +
     GLOBAL_NAMES.map(([g, label]) =>
-      `<div class="bind-action">${label}</div>${btn({ g }, 'style="grid-column: 2 / 4"')}`
+      `<div class="bind-action">${i18n.t(label)}</div>${btn({ g }, 'style="grid-column: 2 / 4"')}`
     ).join("");
 }
 
@@ -236,12 +239,12 @@ $id("c-reset").addEventListener("click", () => {
 });
 
 function updateControlsHint() {
-  const f = (m) => `${keyLabel(m.l)}/${keyLabel(m.r)} move · ${keyLabel(m.u)} jump · ` +
-    `${keyLabel(m.shoot)} shoot · ${keyLabel(m.dash)} dash · ${keyLabel(m.sup)} super`;
+  const f = (m) => `${keyLabel(m.l)}/${keyLabel(m.r)} ${i18n.t("hint.move")} · ${keyLabel(m.u)} ${i18n.t("hint.jump")} · ` +
+    `${keyLabel(m.shoot)} ${i18n.t("hint.shoot")} · ${keyLabel(m.dash)} ${i18n.t("hint.dash")} · ${keyLabel(m.sup)} ${i18n.t("hint.super")}`;
   $id("controls-hint").innerHTML =
     `<strong>P1:</strong> ${f(KEYMAP[0])} <span class="sep">|</span> <strong>P2:</strong> ${f(KEYMAP[1])}` +
-    `<br>Dash through <span class="pink">pink stars</span> to charge your super · ` +
-    `${keyLabel(GLOBALKEYS.pause)} pause · ${keyLabel(GLOBALKEYS.mute)} mute`;
+    `<br>${i18n.t("hint.pinkTip")} · ` +
+    `${keyLabel(GLOBALKEYS.pause)} ${i18n.t("hint.pause")} · ${keyLabel(GLOBALKEYS.mute)} ${i18n.t("hint.mute")}`;
 }
 updateControlsHint();
 
@@ -254,13 +257,13 @@ function renderLevelGrid() {
     const xgrade = Save.grade(b.id, true);
     return `<button class="level-card ${unlocked ? "" : "locked"}" data-i="${i}" ${(!unlocked || isClient) ? "disabled" : ""}>
       <div class="lv-emoji">${unlocked ? b.emoji : "🔒"}</div>
-      <div class="lv-name">${i + 1}. ${b.name}</div>
+      <div class="lv-name">${i + 1}. ${i18n.t("boss." + b.id + ".name")}</div>
       <div class="lv-grade">${grade}${xgrade ? " 💀" + xgrade : ""}</div>
     </button>`;
   }).join("");
   $id("expert-wrap").hidden = !Save.allCleared();
-  $id("levels-status").textContent = isClient ? "Connected! The host picks the fight." : "";
-  $id("levels-title").textContent = isClient ? "Waiting for the host…" : "Choose your doom";
+  $id("levels-status").textContent = isClient ? i18n.t("levels.clientStatus") : "";
+  $id("levels-title").textContent = isClient ? i18n.t("levels.waitingHost") : i18n.t("levels.title");
 }
 
 $id("level-grid").addEventListener("click", (e) => {
@@ -310,7 +313,7 @@ function startFight(levelIdx, expert) {
   G.pb = []; G.eb = []; G.hazards = []; G.fx = []; G.timers = [];
   G.time = 0; G.stateT = 0; G.shake = 0; G.hits = 0; G.end = null;
   G.state = "intro";
-  G.banner = { text: "READY?", sub: def.name + " — " + def.sub, life: 2.4 };
+  G.banner = { text: i18n.t("banner.ready"), sub: i18n.t("boss." + def.id + ".name") + " — " + i18n.t("boss." + def.id + ".sub"), life: 2.4 };
   showOverlay(null);
 }
 
@@ -388,8 +391,8 @@ function hurtPlayer(p) {
     G.fx.push({ type: "ghost", x: p.x, y: p.y - 20, age: 0, ttl: 2 });
     if (!G.players.some((q) => q.alive)) {
       G.state = "defeat"; G.stateT = 0;
-      G.banner = { text: "ERASED!", sub: "R to retry · Enter for level select", life: 99 };
-      if (G.mode === "client") G.banner.sub = "The host decides your fate…";
+      G.banner = { text: i18n.t("banner.erased"), sub: i18n.t("banner.retryHint"), life: 99 };
+      if (G.mode === "client") G.banner.sub = i18n.t("banner.hostFate");
     }
   }
 }
@@ -405,8 +408,8 @@ function damageBoss(amount) {
     const grade = G.hits === 0 ? "S" : G.hits <= 2 ? "A" : G.hits <= 5 ? "B" : "C";
     G.end = { grade, hits: G.hits };
     if (G.mode !== "client") Save.record(b.def.id, G.expert, grade);
-    G.banner = { text: "A KNOCKOUT!!", sub: "Grade " + grade + " · R replay · Enter for level select", life: 99 };
-    if (G.mode === "client") G.banner.sub = "Grade " + grade + " · waiting for host";
+    G.banner = { text: i18n.t("banner.knockout"), sub: i18n.t("banner.grade") + grade + i18n.t("banner.replayHint"), life: 99 };
+    if (G.mode === "client") G.banner.sub = i18n.t("banner.grade") + grade + i18n.t("banner.waitingHostSub");
     return;
   }
   // phase transitions
@@ -587,7 +590,7 @@ function update(dt) {
 
   if (G.state === "intro") {
     G.stateT += dt;
-    if (G.stateT > 1.4 && G.banner && G.banner.text === "READY?") G.banner = { text: "GO!", sub: "", life: 0.6 };
+    if (G.stateT > 1.4 && G.banner && G.banner.text === i18n.t("banner.ready")) G.banner = { text: i18n.t("banner.go"), sub: "", life: 0.6 };
     if (G.stateT > 2.0) { G.state = "playing"; }
   }
 
@@ -1025,7 +1028,7 @@ function drawHUD() {
     ctx.fillStyle = p.meter >= 100 ? "#ff7bac" : "rgba(43,42,51,.25)";
     ctx.fillRect(mx, 44, 60 * Math.min(1, p.meter / 100), 7);
     ink(2); ctx.strokeRect(mx, 44, 60, 7);
-    if (p.meter >= 100) { ctx.fillStyle = "#e0475b"; ctx.font = "700 12px 'Segoe Print', cursive"; ctx.fillText("SUPER READY!", mx, 66); }
+    if (p.meter >= 100) { ctx.fillStyle = "#e0475b"; ctx.font = "700 12px 'Segoe Print', cursive"; ctx.fillText(i18n.t("hud.superReady"), mx, 66); }
   });
   // boss bar
   const b = G.boss;
@@ -1035,7 +1038,7 @@ function drawHUD() {
     ctx.fillStyle = "#e0475b"; ctx.fillRect(bx, by, bw * Math.max(0, b.hp / b.maxHp), 14);
     ink(3); ctx.strokeRect(bx + wob(1, 1), by + wob(2, 1), bw, 14);
     ctx.fillStyle = "#2b2a33"; ctx.font = "700 15px 'Segoe Print', cursive"; ctx.textAlign = "center";
-    ctx.fillText(b.def.name + (G.expert ? " 💀" : ""), W / 2, by - 6);
+    ctx.fillText(i18n.t("boss." + b.def.id + ".name") + (G.expert ? " 💀" : ""), W / 2, by - 6);
   }
 }
 
@@ -1068,7 +1071,7 @@ function drawDefeatProgress() {
   ctx.fillStyle = "#4a6cd4"; ctx.fillRect(bx, by, bw * prog, 10);
   ink(2.5); ctx.strokeRect(bx, by, bw, 10);
   ctx.fillStyle = "#2b2a33"; ctx.font = "700 15px 'Segoe Print', cursive"; ctx.textAlign = "center";
-  ctx.fillText("You got them to " + Math.round((b.hp / b.maxHp) * 100) + "% — so close!", W / 2, by + 32);
+  ctx.fillText(i18n.t("defeat.progress").replace("{pct}", Math.round((b.hp / b.maxHp) * 100)), W / 2, by + 32);
 }
 
 function render() {
@@ -1087,7 +1090,7 @@ function render() {
     if (G.state === "paused") {
       ctx.fillStyle = "rgba(247,244,233,.8)"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#2b2a33"; ctx.font = "900 60px 'Segoe Print', cursive"; ctx.textAlign = "center";
-      ctx.fillText("PAUSED", W / 2, H / 2);
+      ctx.fillText(i18n.t("hud.paused"), W / 2, H / 2);
     }
     if (Sound.muted) { ctx.font = "16px sans-serif"; ctx.textAlign = "right"; ctx.fillText("🔇", W - 10, H - 44); }
   }

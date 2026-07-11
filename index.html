@@ -8,25 +8,25 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-i18n-doc-title="doc.title">
 
 <div id="stage">
   <canvas id="game" width="960" height="540"></canvas>
 
   <!-- MAIN MENU -->
   <div class="overlay" id="menu">
-    <h1 class="logo">DOODLE<br>DOOM</h1>
-    <p class="tagline">The notebook fights back. You will die a lot. ✏️</p>
+    <h1 class="logo" data-i18n="menu.logo">DOODLE<br>DOOM</h1>
+    <p class="tagline" data-i18n="menu.tagline">The notebook fights back. You will die a lot. ✏️</p>
     <div class="menu-buttons">
-      <button class="mbtn" id="m-solo">▶ Solo</button>
-      <button class="mbtn" id="m-local">👥 Local co-op (one keyboard)</button>
-      <button class="mbtn" id="m-host">🌐 Host online co-op</button>
-      <button class="mbtn" id="m-join">🔌 Join a friend</button>
-      <button class="mbtn" id="m-controls">⚙️ Controls</button>
+      <button class="mbtn" id="m-solo" data-i18n="menu.solo">▶ Solo</button>
+      <button class="mbtn" id="m-local" data-i18n="menu.local">👥 Local co-op (one keyboard)</button>
+      <button class="mbtn" id="m-host" data-i18n="menu.host">🌐 Host online co-op</button>
+      <button class="mbtn" id="m-join" data-i18n="menu.join">🔌 Join a friend</button>
+      <button class="mbtn" id="m-controls" data-i18n="menu.controls">⚙️ Controls</button>
     </div>
     <div class="join-box" id="join-box" hidden>
-      <input id="join-code" maxlength="4" placeholder="CODE" style="text-transform:uppercase">
-      <button class="mbtn small" id="m-join-go">Join</button>
+      <input id="join-code" maxlength="4" placeholder="CODE" data-i18n-placeholder="menu.codePlaceholder" style="text-transform:uppercase">
+      <button class="mbtn small" id="m-join-go" data-i18n="menu.joinGo">Join</button>
     </div>
     <p class="net-status" id="net-status"></p>
     <div class="controls-hint" id="controls-hint">
@@ -39,36 +39,39 @@
 
   <!-- LEVEL SELECT -->
   <div class="overlay" id="levels" hidden>
-    <h2 class="overlay-title" id="levels-title">Choose your doom</h2>
+    <h2 class="overlay-title" id="levels-title" data-i18n="levels.title">Choose your doom</h2>
     <div class="level-grid" id="level-grid"></div>
     <div class="row">
-      <label class="expert-toggle" id="expert-wrap" hidden><input type="checkbox" id="expert-box"> 💀 EXPERT (faster, meaner, 2 hearts)</label>
+      <label class="expert-toggle" id="expert-wrap" hidden><input type="checkbox" id="expert-box"> <span data-i18n="levels.expert">💀 EXPERT (faster, meaner, 2 hearts)</span></label>
     </div>
-    <button class="mbtn small" id="l-back">← Menu</button>
+    <button class="mbtn small" id="l-back" data-i18n="levels.back">← Menu</button>
     <p class="net-status" id="levels-status"></p>
   </div>
 
   <!-- CONTROLS / KEY BINDINGS -->
   <div class="overlay" id="controls" hidden>
-    <h2 class="overlay-title">⚙️ Controls</h2>
-    <p class="tagline" id="bind-status">Click a key to rebind it.</p>
+    <h2 class="overlay-title" data-i18n="controls.title">⚙️ Controls</h2>
+    <p class="tagline" id="bind-status" data-i18n="controls.clickToRebind">Click a key to rebind it.</p>
     <div class="bind-grid" id="bind-grid"></div>
     <div class="row">
-      <button class="mbtn small" id="c-reset">↺ Reset to defaults</button>
-      <button class="mbtn small" id="c-back">← Menu</button>
+      <button class="mbtn small" id="c-reset" data-i18n="controls.reset">↺ Reset to defaults</button>
+      <button class="mbtn small" id="c-back" data-i18n="controls.back">← Menu</button>
     </div>
   </div>
 
   <!-- HOST WAITING -->
   <div class="overlay" id="hosting" hidden>
-    <h2 class="overlay-title">Room code</h2>
+    <h2 class="overlay-title" data-i18n="hosting.title">Room code</h2>
     <div class="room-code" id="host-code">----</div>
-    <p class="tagline">Your friend opens this site → “Join a friend” → enters the code.</p>
-    <button class="mbtn small" id="h-back">← Cancel</button>
+    <p class="tagline" data-i18n="hosting.tip">Your friend opens this site → “Join a friend” → enters the code.</p>
+    <button class="mbtn small" id="h-back" data-i18n="hosting.cancel">← Cancel</button>
   </div>
+
+  <button id="lang-toggle" class="lang-toggle">中文</button>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/bosses.js"></script>
 <script src="js/game.js"></script>
 <script src="js/net.js"></script>
